@@ -38,6 +38,10 @@ const semesterSchema = new mongoose.Schema({
     sgpa: {
         type: Number,
         default: null
+    },
+    cgpa: {
+        type: Number,
+        default: null
     }
 });
 

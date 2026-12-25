@@ -512,32 +512,69 @@ function calculateSGPA(subjects) {
 
 // CALCULATE CGPA
 
-function calculateCGPA(semesters) {
+function calculateSemesterCGPAs(semesters) {
 
     let totalCredits = 0;
     let totalPoints = 0;
+    let latestCGPA = null;
 
     for (const semester of semesters) {
 
-        if (semester.sgpa === null) {
-            return null;
+        semester.cgpa = null;
+
+        if (!semester.subjects || semester.subjects.length === 0) {
+            continue;
         }
+
+        let semesterCredits = 0;
+        let semesterPoints = 0;
+        let valid = true;
 
         for (const subject of semester.subjects) {
 
-            totalCredits += subject.credits;
-            totalPoints += subject.credits * subject.gradePoint;
+            const point = gradePoints[subject.grade];
+
+            if (
+                !Number.isFinite(point) ||
+                !Number.isFinite(subject.credits) ||
+                subject.credits <= 0
+            ) {
+                valid = false;
+                break;
+            }
+
+            subject.gradePoint = point;
+
+            semesterCredits += subject.credits;
+            semesterPoints += subject.credits * point;
 
         }
+
+        if (!valid || semesterCredits === 0) {
+            continue;
+        }
+
+        totalCredits += semesterCredits;
+        totalPoints += semesterPoints;
+
+        latestCGPA = Number(
+            (totalPoints / totalCredits).toFixed(2)
+        );
+
+        semester.cgpa = latestCGPA;
+        console.log(
+    "Semester:",
+    semester.semester,
+    "SGPA:",
+    semester.sgpa,
+    "CGPA:",
+    semester.cgpa
+);
+
     }
 
-    if (totalCredits === 0) {
-        return null;
-    }
-
-    return Number((totalPoints / totalCredits).toFixed(2));
+    return latestCGPA;
 }
-
 
 // LOAD STUDENT RESULTS
 
@@ -603,9 +640,17 @@ app.get("/api/results", authenticateToken, async (req, res) => {
 
         }
 
-        // RECALCULATE OVERALL CGPA
+      // RECALCULATE SEMESTER-WISE CUMULATIVE CGPA
 
-        result.cgpa = calculateCGPA(result.semesters);
+result.cgpa = calculateSemesterCGPAs(result.semesters);
+        console.log(
+    "Semester CGPA values before save:",
+    result.semesters.map(s => ({
+        semester: s.semester,
+        sgpa: s.sgpa,
+        cgpa: s.cgpa
+    }))
+);
 
         await result.save();
 

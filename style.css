@@ -1713,3 +1713,10 @@ button {
         padding: 15px;
     }
 }
+.semester-cgpa {
+    text-align: right;
+    font-size: 15px;
+    font-weight: 600;
+    color: #15803d;
+    margin-top: 8px;
+}

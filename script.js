@@ -1633,7 +1633,7 @@ async function loadStudentResults() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-           "https://campusconnect-o3yf.onrender.com/api/results",
+       "https://campusconnect-o3yf.onrender.com/api/results",
             {
                 method: "GET",
                 headers: {
@@ -1755,17 +1755,30 @@ function displaySemesterCards() {
 
         card.appendChild(table);
 
-        const sgpaLabel = document.createElement("p");
+     
+const sgpaLabel = document.createElement("p");
 
-        sgpaLabel.className = "semester-sgpa";
+sgpaLabel.className = "semester-sgpa";
 
-        const sgpa = semesterData && semesterData.sgpa !== null
-            ? semesterData.sgpa.toFixed(2)
-            : "Not Applicable";
+const sgpa = semesterData && Number.isFinite(semesterData.sgpa)
+    ? semesterData.sgpa.toFixed(2)
+    : "Not Applicable";
+sgpaLabel.textContent = "SGPA: " + sgpa;
 
-        sgpaLabel.textContent = "SGPA: " + sgpa;
+card.appendChild(sgpaLabel);
 
-        card.appendChild(sgpaLabel);
+
+const cgpaLabel = document.createElement("p");
+
+cgpaLabel.className = "semester-cgpa";
+
+const cgpa = semesterData && Number.isFinite(semesterData.cgpa)
+    ? semesterData.cgpa.toFixed(2)
+    : "Not Applicable";
+
+cgpaLabel.textContent = "CGPA: " + cgpa;
+
+card.appendChild(cgpaLabel);
 
         semesterCards.appendChild(card);
 
@@ -1774,10 +1787,9 @@ function displaySemesterCards() {
     if (cgpaElement) {
 
         cgpaElement.textContent =
-            studentResults.cgpa !== null
-                ? studentResults.cgpa.toFixed(2)
-                : "Not Applicable";
-
+           Number.isFinite(studentResults.cgpa)
+    ? studentResults.cgpa.toFixed(2)
+    : "Not Applicable";
     }
 
 }
