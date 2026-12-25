@@ -83,7 +83,7 @@ signupForm.addEventListener("submit", async function(event) {
 
         // Send student details to backend
 
-        const response = await fetch("http://localhost:3000/api/register", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/register", {
 
             method: "POST",
 
@@ -168,7 +168,7 @@ loginForm.addEventListener("submit", async function(event) {
 
     try {
 
-        const response = await fetch("http://localhost:3000/api/login", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/login", {
 
             method: "POST",
 
@@ -196,7 +196,7 @@ loginForm.addEventListener("submit", async function(event) {
         // Convert relative photo path into full URL
 
         const photoURL = data.student.photo
-            ? "http://localhost:3000" + data.student.photo
+            ? "https://campusconnect-o3yf.onrender.com" + data.student.photo
             : "";
 
         // Save logged-in student details
@@ -423,7 +423,7 @@ editProfileForm.addEventListener("submit", async function(event) {
 
     try {
 
-        const response = await fetch("http://localhost:3000/api/profile", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/profile", {
 
             method: "PUT",
 
@@ -580,7 +580,7 @@ profilePhotoInput.addEventListener("change", async function() {
         // Send photo to backend
 
         const response = await fetch(
-            "http://localhost:3000/api/profile/photo",
+            "https://campusconnect-o3yf.onrender.com/api/profile/photo",
             {
 
                 method: "POST",
@@ -608,7 +608,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
             ...currentUser,
 
-            photo: "http://localhost:3000" + data.student.photo
+            photo: "https://campusconnect-o3yf.onrender.com" + data.student.photo
 
         };
 
@@ -744,7 +744,7 @@ async function loadTasks() {
     try {
 
         const response = await fetch(
-            "http://localhost:3000/api/tasks",
+            "https://campusconnect-o3yf.onrender.com/api/tasks",
             {
                 method: "GET",
                 headers: {
@@ -809,7 +809,7 @@ function displayTasks() {
             try {
 
                 const response = await fetch(
-                    `http://localhost:3000/api/tasks/${task._id}`,
+                    `https://campusconnect-o3yf.onrender.com/api/tasks/${task._id}`,
                     {
                         method: "PUT",
 
@@ -868,7 +868,7 @@ function displayTasks() {
             try {
 
                 const response = await fetch(
-                    `http://localhost:3000/api/tasks/${task._id}`,
+                    `https://campusconnect-o3yf.onrender.com/api/tasks/${task._id}`,
                     {
                         method: "DELETE",
 
@@ -939,7 +939,7 @@ addTaskButton.addEventListener("click", async function() {
     try {
 
         const response = await fetch(
-            "http://localhost:3000/api/tasks",
+            "https://campusconnect-o3yf.onrender.com/api/tasks",
             {
                 method: "POST",
 
@@ -1027,7 +1027,7 @@ async function loadEvents() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/events", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/events", {
             method: "GET",
             headers: {
                 "Authorization": "Bearer " + token
@@ -1153,7 +1153,7 @@ eventForm.addEventListener("submit", async function(e) {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/events", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/events", {
 
             method: "POST",
 
@@ -1209,7 +1209,7 @@ async function deleteEvent(eventId) {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:3000/api/events/" + eventId,
+            "https://campusconnect-o3yf.onrender.com/api/events/" + eventId,
             {
                 method: "DELETE",
                 headers: {
@@ -1296,7 +1296,7 @@ async function loadNotes() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/notes", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/notes", {
             method: "GET",
             headers: {
                 "Authorization": "Bearer " + token
@@ -1366,7 +1366,7 @@ saveNoteButton.addEventListener("click", async function() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/notes", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/notes", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -1409,7 +1409,7 @@ async function deleteNote(noteId) {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:3000/api/notes/" + noteId,
+            "https://campusconnect-o3yf.onrender.com/api/notes/" + noteId,
             {
                 method: "DELETE",
                 headers: {
@@ -1460,7 +1460,7 @@ async function loadLostFoundItems() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/lost-found", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/lost-found", {
             method: "GET",
             headers: {
                 "Authorization": "Bearer " + token
@@ -1532,7 +1532,7 @@ addItemButton.addEventListener("click", async function() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/lost-found", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/lost-found", {
 
             method: "POST",
 
@@ -1579,7 +1579,7 @@ async function deleteLostFoundItem(itemId) {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:3000/api/lost-found/" + itemId,
+            "https://campusconnect-o3yf.onrender.com/api/lost-found/" + itemId,
             {
                 method: "DELETE",
                 headers: {
@@ -1626,7 +1626,7 @@ async function loadStudentResults() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/results", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/results", {
 
             method: "GET",
 
@@ -1819,7 +1819,7 @@ async function loadAttendance() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/attendance", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/attendance", {
 
             method: "GET",
 
@@ -2086,7 +2086,7 @@ attendanceForm.addEventListener("submit", async function(event) {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/attendance", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/attendance", {
 
             method: "POST",
 
@@ -2352,7 +2352,7 @@ async function loadNotifications() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/notifications", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/notifications", {
 
             method: "GET",
 
@@ -2391,7 +2391,7 @@ async function addNotification(title, message) {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/notifications", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/notifications", {
 
             method: "POST",
 
@@ -2520,7 +2520,7 @@ async function markNotificationAsRead(notificationId) {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:3000/api/notifications/" + notificationId + "/read",
+            "https://campusconnect-o3yf.onrender.com/api/notifications/" + notificationId + "/read",
             {
                 method: "PUT",
 
@@ -2577,7 +2577,7 @@ clearNotificationsButton.addEventListener("click", async function() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:3000/api/notifications", {
+        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/notifications", {
 
             method: "DELETE",
 
