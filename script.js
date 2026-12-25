@@ -1633,7 +1633,7 @@ async function loadStudentResults() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:3000/api/results",
+           "https://campusconnect-o3yf.onrender.com/api/results",
             {
                 method: "GET",
                 headers: {
