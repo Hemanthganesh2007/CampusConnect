@@ -1250,15 +1250,14 @@ app.post("/api/lost-found", authenticateToken, async (req, res) => {
 // 18. GET LOST & FOUND ITEMS API
 // ========================================
 
+
 app.get("/api/lost-found", authenticateToken, async (req, res) => {
 
     try {
 
-        const items = await LostFound.find({
-
-            studentId: req.studentId
-
-        }).sort({ createdAt: -1 });
+        const items = await LostFound.find()
+            .populate("studentId", "name department rollNumber")
+            .sort({ createdAt: -1 });
 
         res.status(200).json({
 
@@ -1279,7 +1278,6 @@ app.get("/api/lost-found", authenticateToken, async (req, res) => {
     }
 
 });
-
 
 // ========================================
 // 19. DELETE LOST & FOUND ITEM API

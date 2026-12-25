@@ -13,6 +13,12 @@ const lostFoundSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true
+    },
+
+    status: {
+        type: String,
+        enum: ["Recorded", "Found", "Returned to Owner"],
+        default: "Recorded"
     }
 
 }, { timestamps: true });

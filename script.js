@@ -199,18 +199,19 @@ loginForm.addEventListener("submit", async function(event) {
 
         // Save logged-in student details
 
-        const currentUser = {
+       const currentUser = {
 
-            name: data.student.name,
-            email: data.student.email,
-            mobile: data.student.mobile,
-            dob: data.student.dob,
-            department: data.student.department,
-            gender: data.student.gender,
-            photo: photoURL,
-            rollNumber: data.student.rollNumber
+    id: data.student.id,
+    name: data.student.name,
+    email: data.student.email,
+    mobile: data.student.mobile,
+    dob: data.student.dob,
+    department: data.student.department,
+    gender: data.student.gender,
+    photo: photoURL,
+    rollNumber: data.student.rollNumber
 
-        };
+};
 
         localStorage.setItem(
             "currentUser",
@@ -1496,22 +1497,66 @@ function displayLostFoundItems() {
 
     itemList.innerHTML = "";
 
+   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+const currentStudentId = currentUser ? currentUser.id : null;
+
     lostFoundItems.forEach(function(item) {
 
         const li = document.createElement("li");
 
-        li.textContent = item.item;
+        li.style.display = "flex";
+        li.style.alignItems = "center";
+        li.style.gap = "12px";
+        li.style.padding = "12px";
+        li.style.marginBottom = "10px";
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
+        const details = document.createElement("div");
 
-        deleteButton.addEventListener("click", async function() {
+        details.style.flex = "1";
+        details.style.minWidth = "0";
 
-            await deleteLostFoundItem(item._id);
+        const complaint = document.createElement("div");
+        complaint.textContent = item.item;
 
-        });
+        complaint.style.fontWeight = "600";
 
-        li.appendChild(deleteButton);
+        const studentName = document.createElement("div");
+
+        studentName.textContent = "Reported by: " +
+            (item.studentId?.name || "Unknown student");
+
+        studentName.style.fontSize = "13px";
+        studentName.style.color = "#777";
+
+        const status = document.createElement("div");
+
+        status.textContent = "Status: " + (item.status || "Recorded");
+
+        status.style.fontSize = "13px";
+        status.style.marginTop = "5px";
+        status.style.color =
+            item.status === "Returned to Owner" ? "green" :
+            item.status === "Found" ? "#2563eb" : "#b45309";
+
+        details.appendChild(complaint);
+        details.appendChild(studentName);
+        details.appendChild(status);
+
+        li.appendChild(details);
+
+        if (item.studentId?._id === currentStudentId) {
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", async function() {
+                await deleteLostFoundItem(item._id);
+            });
+
+            li.appendChild(deleteButton);
+
+        }
 
         itemList.appendChild(li);
 
@@ -1526,10 +1571,8 @@ addItemButton.addEventListener("click", async function() {
     const item = itemInput.value.trim();
 
     if (item === "") {
-
         alert("Please enter an item name!");
         return;
-
     }
 
     try {
@@ -1557,13 +1600,11 @@ addItemButton.addEventListener("click", async function() {
             throw new Error(data.message || "Unable to add item.");
         }
 
-        lostFoundItems.unshift(data.item);
-
-        displayLostFoundItems();
+        await loadLostFoundItems();
 
         itemInput.value = "";
 
-        alert("Item added successfully!");
+        alert("Complaint recorded successfully!");
 
     } catch (error) {
 
@@ -1604,7 +1645,7 @@ async function deleteLostFoundItem(itemId) {
 
         displayLostFoundItems();
 
-        alert("Item deleted successfully!");
+        alert("Complaint deleted successfully!");
 
     } catch (error) {
 
@@ -1614,8 +1655,6 @@ async function deleteLostFoundItem(itemId) {
     }
 
 }
-
-
 
 // ========================================
 // EXAMINATION RESULTS - MONGODB
