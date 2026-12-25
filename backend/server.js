@@ -1,10 +1,4 @@
 const fs = require("fs");
-
-const uploadDir = path.join(__dirname, "uploads");
-
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -12,13 +6,16 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const path = require("path");
- uploadDir = path.join(__dirname, "uploads");
+
+require("dotenv").config();
+
+const uploadDir = path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-require("dotenv").config();
+
 
 const Student = require("./models/Student");
 const Task = require("./models/task");
