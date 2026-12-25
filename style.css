@@ -417,11 +417,60 @@ body {
     margin-top: 15px;
 }
 
-.section-card li {
+.section-card li:not(.task-item) {
     background: #f4f6f9;
     padding: 12px;
     margin-top: 10px;
     border-radius: 5px;
+}
+
+/* TASK ITEM DESIGN */
+
+#taskList .task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 15px 18px;
+    margin-top: 10px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+#taskList .task-checkbox {
+    width: 19px;
+    height: 19px;
+    accent-color: #16a34a;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#taskList .task-text {
+    flex: 1;
+    min-width: 0;
+}
+
+#taskList .task-delete-button {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#taskList .task-delete-button:hover {
+    background: #fecaca;
+}
+
+#taskList .task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #888;
 }
 
 /* =====================================
@@ -1438,4 +1487,123 @@ textarea {
 
 button {
     -webkit-tap-highlight-color: transparent;
+}
+
+/* TASK LIST DESIGN */
+ 
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    transition: 0.2s ease;
+}
+
+.task-item:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+.task-checkbox {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+    accent-color: #16a34a;
+    flex-shrink: 0;
+}
+
+.task-text {
+    flex: 1;
+    font-size: 15px;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+.task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.task-delete-button {
+    margin-left: auto;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.task-delete-button:hover {
+    background: #fecaca;
+}
+
+.task-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* NOTES DESIGN */
+
+#noteList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.note-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    padding: 16px 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-sizing: border-box;
+    transition: 0.2s ease;
+}
+
+.note-item:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+.note-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.note-delete-button {
+    margin-left: auto;
+    padding: 8px 14px;
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.note-delete-button:hover {
+    background: #fecaca;
+}
+
+.note-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

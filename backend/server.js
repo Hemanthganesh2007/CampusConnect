@@ -395,6 +395,7 @@ function authenticateToken(req, res, next) {
 
 }
 
+
 // ========================================
 // EXAMINATION RESULTS API
 // ========================================
@@ -417,27 +418,63 @@ const semesterSubjects = {
     ]
 };
 
-const gradeOptions = [
-    { grade: "A+", points: 10 },
-    { grade: "A", points: 9 },
-    { grade: "B+", points: 8 },
-    { grade: "B", points: 7 },
-    { grade: "C+", points: 6 },
-    { grade: "C", points: 5 }
-];
+
+// CALCULATE SGPA
 
 function calculateSGPA(subjects) {
+
+    const assignedSubjects = subjects.filter(function(subject) {
+        return subject.grade !== "Not Applicable" &&
+               subject.gradePoint !== null;
+    });
+
+    if (assignedSubjects.length !== subjects.length || subjects.length === 0) {
+        return null;
+    }
 
     let totalCredits = 0;
     let totalPoints = 0;
 
-    subjects.forEach(subject => {
+    assignedSubjects.forEach(function(subject) {
         totalCredits += subject.credits;
         totalPoints += subject.credits * subject.gradePoint;
     });
 
     return Number((totalPoints / totalCredits).toFixed(2));
 }
+
+
+// CALCULATE CGPA
+
+function calculateCGPA(semesters) {
+
+    let totalCredits = 0;
+    let totalPoints = 0;
+
+    for (const semester of semesters) {
+
+        if (semester.sgpa === null) {
+            return null;
+        }
+
+        for (const subject of semester.subjects) {
+
+            totalCredits += subject.credits;
+            totalPoints += subject.credits * subject.gradePoint;
+
+        }
+    }
+
+    if (totalCredits === 0) {
+        return null;
+    }
+
+    return Number((totalPoints / totalCredits).toFixed(2));
+}
+
+
+// LOAD STUDENT RESULTS
+
 
 app.get("/api/results", authenticateToken, async (req, res) => {
 
@@ -447,59 +484,35 @@ app.get("/api/results", authenticateToken, async (req, res) => {
             studentId: req.studentId
         });
 
-        // Generate results only for students who do not have results
+        // Create default results only for new students
 
         if (!result) {
 
-            const semesters = [];
+            const semesters = [1, 2].map(function(semesterNumber) {
 
-            for (const semesterNumber of [1, 2]) {
-
-                const subjects = semesterSubjects[semesterNumber].map(subject => {
-
-                    const randomGrade = gradeOptions[
-                        Math.floor(Math.random() * gradeOptions.length)
-                    ];
+                const subjects = semesterSubjects[semesterNumber].map(function(subject) {
 
                     return {
                         subject: subject.subject,
                         credits: subject.credits,
-                        grade: randomGrade.grade,
-                        gradePoint: randomGrade.points
+                        grade: "Not Applicable",
+                        gradePoint: null
                     };
 
                 });
 
-                semesters.push({
+                return {
                     semester: semesterNumber,
                     subjects: subjects,
-                    sgpa: calculateSGPA(subjects)
-                });
-
-            }
-
-            // Calculate CGPA using all semester subjects and credits
-
-            let totalCredits = 0;
-            let totalPoints = 0;
-
-            semesters.forEach(semester => {
-
-                semester.subjects.forEach(subject => {
-
-                    totalCredits += subject.credits;
-                    totalPoints += subject.credits * subject.gradePoint;
-
-                });
+                    sgpa: null
+                };
 
             });
-
-            const cgpa = Number((totalPoints / totalCredits).toFixed(2));
 
             result = new Result({
                 studentId: req.studentId,
                 semesters: semesters,
-                cgpa: cgpa
+                cgpa: null
             });
 
             await result.save();
@@ -523,6 +536,7 @@ app.get("/api/results", authenticateToken, async (req, res) => {
     }
 
 });
+
 
 
 // ========================================

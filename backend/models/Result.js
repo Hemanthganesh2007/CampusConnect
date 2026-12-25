@@ -12,11 +12,11 @@ const subjectSchema = new mongoose.Schema({
     },
     grade: {
         type: String,
-        required: true
+        default: "Not Applicable"
     },
     gradePoint: {
         type: Number,
-        required: true
+        default: null
     }
 });
 
@@ -25,10 +25,18 @@ const semesterSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
-    subjects: [subjectSchema],
+    subjects: {
+        type: [subjectSchema],
+        validate: {
+            validator: function(subjects) {
+                return subjects.length >= 5;
+            },
+            message: "Each semester must contain at least 5 subjects."
+        }
+    },
     sgpa: {
         type: Number,
-        required: true
+        default: null
     }
 });
 
@@ -39,10 +47,13 @@ const resultSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
-    semesters: [semesterSchema],
+    semesters: {
+        type: [semesterSchema],
+        default: []
+    },
     cgpa: {
         type: Number,
-        default: 0
+        default: null
     }
 });
 

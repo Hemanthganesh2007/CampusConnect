@@ -751,16 +751,17 @@ async function loadTasks() {
             }
         );
 
-        const data = await response.json();
+      const data = await response.json();
 
-        if (!response.ok) {
-            throw new Error(data.message || "Unable to load tasks.");
-        }
+if (!response.ok) {
+    throw new Error(data.message || "Unable to load tasks.");
+}
 
+tasks = data.tasks || [];
+
+displayTasks();
+updateDashboardCounts();
         tasks = data.tasks;
-
-        displayTasks();
-        updateDashboardCounts();
 
     } catch (error) {
 
@@ -776,6 +777,7 @@ async function loadTasks() {
 // DISPLAY TASKS
 // ========================================
 
+
 function displayTasks() {
 
     taskList.innerHTML = "";
@@ -783,17 +785,19 @@ function displayTasks() {
     tasks.forEach(function(task) {
 
         const li = document.createElement("li");
+        li.className = "task-item";
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
         checkbox.checked = task.completed;
 
         const taskText = document.createElement("span");
+        taskText.className = "task-text";
         taskText.textContent = task.title;
 
         if (task.completed) {
-            taskText.style.textDecoration = "line-through";
-            taskText.style.color = "gray";
+            li.classList.add("completed");
         }
 
         // MARK TASK AS COMPLETED
@@ -810,12 +814,10 @@ function displayTasks() {
                     `https://campusconnect-o3yf.onrender.com/api/tasks/${task._id}`,
                     {
                         method: "PUT",
-
                         headers: {
                             "Content-Type": "application/json",
                             "Authorization": "Bearer " + token
                         },
-
                         body: JSON.stringify({
                             completed: checkbox.checked
                         })
@@ -856,6 +858,7 @@ function displayTasks() {
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
+        deleteButton.className = "task-delete-button";
 
         deleteButton.addEventListener("click", async function() {
 
@@ -869,7 +872,6 @@ function displayTasks() {
                     `https://campusconnect-o3yf.onrender.com/api/tasks/${task._id}`,
                     {
                         method: "DELETE",
-
                         headers: {
                             "Authorization": "Bearer " + token
                         }
@@ -900,7 +902,6 @@ function displayTasks() {
 
         });
 
-
         li.appendChild(checkbox);
         li.appendChild(taskText);
         li.appendChild(deleteButton);
@@ -910,6 +911,8 @@ function displayTasks() {
     });
 
 }
+
+
 
 
 // ========================================
@@ -1319,7 +1322,6 @@ async function loadNotes() {
 
 }
 
-
 // DISPLAY NOTES
 function displayNotes() {
 
@@ -1328,15 +1330,18 @@ function displayNotes() {
     notes.forEach(function(note) {
 
         const noteBox = document.createElement("div");
-        noteBox.classList.add("section-card");
+        noteBox.classList.add("note-item");
 
         const noteText = document.createElement("p");
+        noteText.classList.add("note-text");
         noteText.textContent = note.content;
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
+        deleteButton.classList.add("note-delete-button");
 
         deleteButton.addEventListener("click", async function() {
+            deleteButton.disabled = true;
             await deleteNote(note._id);
         });
 
@@ -1348,6 +1353,7 @@ function displayNotes() {
     });
 
 }
+
 
 
 // SAVE NEW NOTE
@@ -1609,6 +1615,7 @@ async function deleteLostFoundItem(itemId) {
 
 }
 
+
 // ========================================
 // EXAMINATION RESULTS - MONGODB
 // ========================================
@@ -1624,15 +1631,15 @@ async function loadStudentResults() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("https://campusconnect-o3yf.onrender.com/api/results", {
-
-            method: "GET",
-
-            headers: {
-                "Authorization": `Bearer ${token}`
+        const response = await fetch(
+            "https://campusconnect-o3yf.onrender.com/api/results",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
             }
-
-        });
+        );
 
         const data = await response.json();
 
@@ -1642,7 +1649,7 @@ async function loadStudentResults() {
 
         studentResults = data.result;
 
-        // Update semester SGPA values
+        // UPDATE SEMESTER SGPA
 
         studentResults.semesters.forEach(function(semester) {
 
@@ -1651,17 +1658,23 @@ async function loadStudentResults() {
             );
 
             if (sgpaElement) {
-                sgpaElement.textContent = semester.sgpa.toFixed(2);
+                sgpaElement.textContent =
+                    semester.sgpa !== null
+                        ? semester.sgpa.toFixed(2)
+                        : "Not Applicable";
             }
 
         });
 
-        // Update CGPA
+        // UPDATE CGPA
 
         const cgpaElement = document.getElementById("studentCGPA");
 
         if (cgpaElement) {
-            cgpaElement.textContent = studentResults.cgpa.toFixed(2);
+            cgpaElement.textContent =
+                studentResults.cgpa !== null
+                    ? studentResults.cgpa.toFixed(2)
+                    : "Not Applicable";
         }
 
         return true;
@@ -1694,50 +1707,56 @@ async function viewGrade(semester) {
     }
 
     const semesterData = studentResults.semesters.find(function(item) {
-
         return item.semester === semester;
-
     });
 
     if (!semesterData) {
-
         alert("Grade card not available!");
-
         return;
-
     }
 
     const gradeTitle = document.getElementById("gradeTitle");
-
     const gradeTable = document.getElementById("gradeTable");
-
     const gradeDetails = document.getElementById("gradeDetails");
 
     gradeTitle.textContent = "Semester " + semester + " Grade Card";
 
     gradeTable.innerHTML = "";
 
+    // DISPLAY SUBJECT GRADES
+
     semesterData.subjects.forEach(function(subject) {
 
         const row = document.createElement("tr");
 
-        row.innerHTML = `
-            <td>${subject.subject}</td>
-            <td>${subject.credits}</td>
-            <td>${subject.grade}</td>
-        `;
+        const subjectCell = document.createElement("td");
+        subjectCell.textContent = subject.subject;
+
+        const creditsCell = document.createElement("td");
+        creditsCell.textContent = subject.credits;
+
+        const gradeCell = document.createElement("td");
+        gradeCell.textContent = subject.grade || "Not Applicable";
+
+        row.appendChild(subjectCell);
+        row.appendChild(creditsCell);
+        row.appendChild(gradeCell);
 
         gradeTable.appendChild(row);
 
     });
 
-    // Add SGPA information
+    // DISPLAY SGPA
 
     const sgpaRow = document.createElement("tr");
 
     sgpaRow.innerHTML = `
         <td colspan="2"><strong>SGPA</strong></td>
-        <td><strong>${semesterData.sgpa.toFixed(2)}</strong></td>
+        <td><strong>${
+            semesterData.sgpa !== null
+                ? semesterData.sgpa.toFixed(2)
+                : "Not Applicable"
+        }</strong></td>
     `;
 
     gradeTable.appendChild(sgpaRow);
@@ -1754,6 +1773,7 @@ function closeGrade() {
     document.getElementById("gradeDetails").classList.add("hidden");
 
 }
+
 
 // ========================================
 // 17. DELETE ACCOUNT FUNCTIONALITY
