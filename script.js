@@ -195,9 +195,7 @@ loginForm.addEventListener("submit", async function(event) {
 
         // Convert relative photo path into full URL
 
-        const photoURL = data.student.photo
-            ? "https://campusconnect-o3yf.onrender.com" + data.student.photo
-            : "";
+      const photoURL = data.student.photo || "";
 
         // Save logged-in student details
 
@@ -608,7 +606,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
             ...currentUser,
 
-            photo: "https://campusconnect-o3yf.onrender.com" + data.student.photo
+            photo: data.student.photo
 
         };
 
