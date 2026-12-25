@@ -419,26 +419,42 @@ const semesterSubjects = {
 };
 
 
+// GRADE POINT MAPPING
+
+const gradePoints = {
+    "A+": 10,
+    "A": 9,
+    "B+": 8,
+    "B": 7,
+    "C+": 6,
+    "C": 5
+};
+
+
 // CALCULATE SGPA
 
 function calculateSGPA(subjects) {
 
-    const assignedSubjects = subjects.filter(function(subject) {
-        return subject.grade !== "Not Applicable" &&
-               subject.gradePoint !== null;
-    });
-
-    if (assignedSubjects.length !== subjects.length || subjects.length === 0) {
+    if (!subjects.length) {
         return null;
     }
 
     let totalCredits = 0;
     let totalPoints = 0;
 
-    assignedSubjects.forEach(function(subject) {
+    for (const subject of subjects) {
+
+        const point = gradePoints[subject.grade];
+
+        if (point === undefined) {
+            return null;
+        }
+
+        subject.gradePoint = point;
+
         totalCredits += subject.credits;
-        totalPoints += subject.credits * subject.gradePoint;
-    });
+        totalPoints += subject.credits * point;
+    }
 
     return Number((totalPoints / totalCredits).toFixed(2));
 }
@@ -475,7 +491,6 @@ function calculateCGPA(semesters) {
 
 // LOAD STUDENT RESULTS
 
-
 app.get("/api/results", authenticateToken, async (req, res) => {
 
     try {
@@ -484,26 +499,26 @@ app.get("/api/results", authenticateToken, async (req, res) => {
             studentId: req.studentId
         });
 
-        // Create default results only for new students
+        // CREATE DEFAULT RESULTS IF NOT AVAILABLE
 
         if (!result) {
 
-            const semesters = [1, 2].map(function(semesterNumber) {
-
-                const subjects = semesterSubjects[semesterNumber].map(function(subject) {
-
-                    return {
-                        subject: subject.subject,
-                        credits: subject.credits,
-                        grade: "Not Applicable",
-                        gradePoint: null
-                    };
-
-                });
+            const semesters = [1, 2].map(function(number) {
 
                 return {
-                    semester: semesterNumber,
-                    subjects: subjects,
+                    semester: number,
+
+                    subjects: semesterSubjects[number].map(function(subject) {
+
+                        return {
+                            subject: subject.subject,
+                            credits: subject.credits,
+                            grade: "Not Applicable",
+                            gradePoint: null
+                        };
+
+                    }),
+
                     sgpa: null
                 };
 
@@ -515,9 +530,31 @@ app.get("/api/results", authenticateToken, async (req, res) => {
                 cgpa: null
             });
 
-            await result.save();
+        }
+
+        // RECALCULATE SEMESTER SGPA
+
+        for (const semester of result.semesters) {
+
+            for (const subject of semester.subjects) {
+
+                if (subject.grade === "Not Applicable") {
+                    subject.gradePoint = null;
+                }
+
+            }
+
+            semester.sgpa = calculateSGPA(semester.subjects);
 
         }
+
+        // RECALCULATE CGPA
+
+        result.cgpa = calculateCGPA(result.semesters);
+
+        // SAVE CALCULATED VALUES
+
+        await result.save();
 
         res.status(200).json({
             success: true,
