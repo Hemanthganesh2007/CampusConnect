@@ -400,23 +400,73 @@ function authenticateToken(req, res, next) {
 // EXAMINATION RESULTS API
 // ========================================
 
+
 const semesterSubjects = {
     1: [
-        { subject: "Mathematics I", credits: 4 },
-        { subject: "Physics", credits: 3 },
-        { subject: "Basic Electrical Engineering", credits: 3 },
-        { subject: "Programming in C", credits: 3 },
-        { subject: "Engineering Drawing", credits: 2 }
+        { subject: "Environment and Safety Engineering", credits: 3 },
+        { subject: "Electrochemistry and Conducting Polymers", credits: 3 },
+        { subject: "Basic Electronics Engineering", credits: 3 },
+        { subject: "Mathematics I", credits: 3 },
+        { subject: "Communicative English", credits: 2 },
+        { subject: "Computer Aided Drawing and Graphics", credits: 2 },
+        { subject: "Chemistry Laboratory", credits: 2 },
+        { subject: "Physical Education I", credits: 1 }
     ],
 
     2: [
-        { subject: "Mathematics II", credits: 4 },
-        { subject: "Chemistry", credits: 3 },
-        { subject: "Basic Electronics", credits: 3 },
-        { subject: "Data Structures", credits: 3 },
-        { subject: "English", credits: 2 }
-    ]
+        { subject: "Basic Electrical Engineering", credits: 3 },
+        { subject: "Mathematics II", credits: 3 },
+        { subject: "Basic Thermal Engineering", credits: 3 },
+        { subject: "Electromagnetic and Quantum Physics", credits: 3 },
+        { subject: "Biology", credits: 2 },
+        { subject: "Value Education and Ethics", credits: 1 },
+        { subject: "Programming for Problem Solving", credits: 2 },
+        { subject: "Workshop Practice", credits: 2 },
+        { subject: "Physics Laboratory", credits: 2 }
+    ],
+
+    3: [
+        { subject: "Signals and Networks", credits: 3 },
+        { subject: "Analog Electronics", credits: 3 },
+        { subject: "Probability and Statistics", credits: 3 },
+        { subject: "Introduction to AI and ML", credits: 2 },
+        { subject: "Language Learning through Science Fiction", credits: 2 },
+        { subject: "Analog Electronics Laboratory", credits: 2 },
+        { subject: "Circuit Simulation Laboratory", credits: 2 },
+        { subject: "Personality Development", credits: 1 },
+        { subject: "Basic Electrical Engineering Laboratory", credits: 1 }
+    ],
+
+    4: [
+        { subject: "Digital Electronics", credits: 3 },
+        { subject: "Electrical and Electronic Measurements", credits: 3 },
+        { subject: "Electromagnetic Theory", credits: 3 },
+        { subject: "Introduction to IoT", credits: 2 },
+        { subject: "Health Economics and Policy", credits: 2 },
+        { subject: "Digital Electronics and HDL Laboratory", credits: 2 },
+        { subject: "Microprocessors Laboratory", credits: 1 },
+        { subject: "AI and ML Laboratory", credits: 1 },
+        { subject: "Entrepreneurship", credits: 1 },
+        { subject: "System Modelling and Design Laboratory", credits: 1 },
+        { subject: "Language Laboratory", credits: 1 }
+    ],
+
+    5: [
+        { subject: "Control System Engineering", credits: 3 },
+        { subject: "Principles of Communication Systems", credits: 3 },
+        { subject: "Microwave Engineering", credits: 3 },
+        { subject: "Digital Signal Processing", credits: 3 },
+        { subject: "Neural Networks and Deep Learning", credits: 3 },
+        { subject: "Electronic System Design", credits: 2 },
+        { subject: "Communication Engineering Laboratory", credits: 2 },
+        { subject: "Digital Signal Processing Laboratory", credits: 1 }
+    ],
+
+    6: [],
+    7: [],
+    8: []
 };
+
 
 
 // GRADE POINT MAPPING
@@ -499,16 +549,16 @@ app.get("/api/results", authenticateToken, async (req, res) => {
             studentId: req.studentId
         });
 
-        // CREATE DEFAULT RESULTS IF NOT AVAILABLE
+        // CREATE OR INITIALIZE ALL EIGHT SEMESTERS
 
-        if (!result) {
+        if (!result || result.semesters.length < 8) {
 
-            const semesters = [1, 2].map(function(number) {
+            const semesters = [];
 
-                return {
-                    semester: number,
+            for (let number = 1; number <= 8; number++) {
 
-                    subjects: semesterSubjects[number].map(function(subject) {
+                const subjects = (semesterSubjects[number] || []).map(
+                    function(subject) {
 
                         return {
                             subject: subject.subject,
@@ -517,18 +567,31 @@ app.get("/api/results", authenticateToken, async (req, res) => {
                             gradePoint: null
                         };
 
-                    }),
+                    }
+                );
 
+                semesters.push({
+                    semester: number,
+                    subjects: subjects,
                     sgpa: null
-                };
+                });
 
-            });
+            }
 
-            result = new Result({
-                studentId: req.studentId,
-                semesters: semesters,
-                cgpa: null
-            });
+            if (!result) {
+
+                result = new Result({
+                    studentId: req.studentId,
+                    semesters: semesters,
+                    cgpa: null
+                });
+
+            } else {
+
+                result.semesters = semesters;
+                result.cgpa = null;
+
+            }
 
         }
 
@@ -536,23 +599,13 @@ app.get("/api/results", authenticateToken, async (req, res) => {
 
         for (const semester of result.semesters) {
 
-            for (const subject of semester.subjects) {
-
-                if (subject.grade === "Not Applicable") {
-                    subject.gradePoint = null;
-                }
-
-            }
-
             semester.sgpa = calculateSGPA(semester.subjects);
 
         }
 
-        // RECALCULATE CGPA
+        // RECALCULATE OVERALL CGPA
 
         result.cgpa = calculateCGPA(result.semesters);
-
-        // SAVE CALCULATED VALUES
 
         await result.save();
 
@@ -573,8 +626,6 @@ app.get("/api/results", authenticateToken, async (req, res) => {
     }
 
 });
-
-
 
 // ========================================
 // 8. UPDATE STUDENT PROFILE API

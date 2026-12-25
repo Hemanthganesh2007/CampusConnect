@@ -27,11 +27,12 @@ const semesterSchema = new mongoose.Schema({
     },
     subjects: {
         type: [subjectSchema],
+        default: [],
         validate: {
             validator: function(subjects) {
-                return subjects.length >= 5;
+                return subjects.length === 0 || subjects.length >= 5;
             },
-            message: "Each semester must contain at least 5 subjects."
+            message: "A semester must have either zero or at least five subjects."
         }
     },
     sgpa: {

@@ -1616,6 +1616,7 @@ async function deleteLostFoundItem(itemId) {
 }
 
 
+
 // ========================================
 // EXAMINATION RESULTS - MONGODB
 // ========================================
@@ -1632,7 +1633,7 @@ async function loadStudentResults() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "https://campusconnect-o3yf.onrender.com/api/results",
+            "http://localhost:3000/api/results",
             {
                 method: "GET",
                 headers: {
@@ -1649,33 +1650,7 @@ async function loadStudentResults() {
 
         studentResults = data.result;
 
-        // UPDATE SEMESTER SGPA
-
-        studentResults.semesters.forEach(function(semester) {
-
-            const sgpaElement = document.getElementById(
-                "semester" + semester.semester + "SGPA"
-            );
-
-            if (sgpaElement) {
-                sgpaElement.textContent =
-                    semester.sgpa !== null
-                        ? semester.sgpa.toFixed(2)
-                        : "Not Applicable";
-            }
-
-        });
-
-        // UPDATE CGPA
-
-        const cgpaElement = document.getElementById("studentCGPA");
-
-        if (cgpaElement) {
-            cgpaElement.textContent =
-                studentResults.cgpa !== null
-                    ? studentResults.cgpa.toFixed(2)
-                    : "Not Applicable";
-        }
+        displaySemesterCards();
 
         return true;
 
@@ -1692,85 +1667,118 @@ async function loadStudentResults() {
 }
 
 
-// VIEW SEMESTER GRADE CARD
+// DISPLAY ALL EIGHT SEMESTER CARDS
 
-async function viewGrade(semester) {
+function displaySemesterCards() {
 
-    if (!studentResults) {
+    const semesterCards = document.getElementById("semesterCards");
 
-        const loaded = await loadStudentResults();
+    const cgpaElement = document.getElementById("studentCGPA");
 
-        if (!loaded) {
-            return;
-        }
-
-    }
-
-    const semesterData = studentResults.semesters.find(function(item) {
-        return item.semester === semester;
-    });
-
-    if (!semesterData) {
-        alert("Grade card not available!");
+    if (!semesterCards || !studentResults) {
         return;
     }
 
-    const gradeTitle = document.getElementById("gradeTitle");
-    const gradeTable = document.getElementById("gradeTable");
-    const gradeDetails = document.getElementById("gradeDetails");
+    semesterCards.innerHTML = "";
 
-    gradeTitle.textContent = "Semester " + semester + " Grade Card";
+    for (let number = 1; number <= 8; number++) {
 
-    gradeTable.innerHTML = "";
+        const semesterData = studentResults.semesters.find(
+            function(item) {
+                return item.semester === number;
+            }
+        );
 
-    // DISPLAY SUBJECT GRADES
+        const card = document.createElement("div");
 
-    semesterData.subjects.forEach(function(subject) {
+        card.className = "semester-grade-card";
 
-        const row = document.createElement("tr");
+        const heading = document.createElement("h2");
 
-        const subjectCell = document.createElement("td");
-        subjectCell.textContent = subject.subject;
+        heading.textContent = "Semester " + number;
 
-        const creditsCell = document.createElement("td");
-        creditsCell.textContent = subject.credits;
+        card.appendChild(heading);
 
-        const gradeCell = document.createElement("td");
-        gradeCell.textContent = subject.grade || "Not Applicable";
+        const table = document.createElement("table");
 
-        row.appendChild(subjectCell);
-        row.appendChild(creditsCell);
-        row.appendChild(gradeCell);
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+        `;
 
-        gradeTable.appendChild(row);
+        const tbody = document.createElement("tbody");
 
-    });
+        if (semesterData && semesterData.subjects.length > 0) {
 
-    // DISPLAY SGPA
+            semesterData.subjects.forEach(function(subject) {
 
-    const sgpaRow = document.createElement("tr");
+                const row = document.createElement("tr");
 
-    sgpaRow.innerHTML = `
-        <td colspan="2"><strong>SGPA</strong></td>
-        <td><strong>${
-            semesterData.sgpa !== null
-                ? semesterData.sgpa.toFixed(2)
-                : "Not Applicable"
-        }</strong></td>
-    `;
+                const subjectCell = document.createElement("td");
+                subjectCell.textContent = subject.subject;
 
-    gradeTable.appendChild(sgpaRow);
+                const creditsCell = document.createElement("td");
+                creditsCell.textContent = subject.credits;
 
-    gradeDetails.classList.remove("hidden");
+                const gradeCell = document.createElement("td");
+                gradeCell.textContent = subject.grade || "Not Applicable";
 
-}
+                row.appendChild(subjectCell);
+                row.appendChild(creditsCell);
+                row.appendChild(gradeCell);
 
+                tbody.appendChild(row);
 
-// CLOSE GRADE CARD
+            });
 
-function closeGrade() {
+        } else {
 
-    document.getElementById("gradeDetails").classList.add("hidden");
+            const row = document.createElement("tr");
+
+            const cell = document.createElement("td");
+
+            cell.colSpan = 3;
+            cell.textContent = "Subjects will be added later.";
+
+            row.appendChild(cell);
+
+            tbody.appendChild(row);
+
+        }
+
+        table.appendChild(tbody);
+
+        card.appendChild(table);
+
+        const sgpaLabel = document.createElement("p");
+
+        sgpaLabel.className = "semester-sgpa";
+
+        const sgpa = semesterData && semesterData.sgpa !== null
+            ? semesterData.sgpa.toFixed(2)
+            : "Not Applicable";
+
+        sgpaLabel.textContent = "SGPA: " + sgpa;
+
+        card.appendChild(sgpaLabel);
+
+        semesterCards.appendChild(card);
+
+    }
+
+    if (cgpaElement) {
+
+        cgpaElement.textContent =
+            studentResults.cgpa !== null
+                ? studentResults.cgpa.toFixed(2)
+                : "Not Applicable";
+
+    }
 
 }
 

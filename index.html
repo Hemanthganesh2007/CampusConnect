@@ -531,75 +531,27 @@
                 </section>
 
 
-                <!-- EXAMINATION RESULTS PAGE -->
-                <section id="results" class="page">
+              
+<!-- EXAMINATION RESULTS PAGE -->
+<section id="results" class="page">
 
-                    <h1>Examination Results</h1>
+    <h1 class="grade-card-heading">GRADE CARD</h1>
 
-                    <p>
-                        View your semester-wise academic performance.
-                    </p>
+    <div id="semesterCards" class="semester-grid">
 
-                    <div class="result-grid">
+        <!-- Semester cards will be generated from MongoDB -->
 
-                        <div class="result-card">
+    </div>
 
-                            <h3>Semester 1</h3>
-                            <h2 id="semester1SGPA">Loading...</h2>
-                            <p>SGPA</p>
+    <div class="overall-cgpa-card">
 
-                            <button onclick="viewGrade(1)">
-                                View Grade Card
-                            </button>
+        <h2>Overall CGPA</h2>
 
-                        </div>
+        <h1 id="studentCGPA">Not Applicable</h1>
 
-                        <div class="result-card">
+    </div>
 
-                            <h3>Semester 2</h3>
-                           <h2 id="semester2SGPA">Loading...</h2>
-                            <p>SGPA</p>
-
-                            <button onclick="viewGrade(2)">
-                                View Grade Card
-                            </button>
-
-                        </div>
-                        <div class="result-card">
-    <h3>Overall CGPA</h3>
-    <h2 id="studentCGPA">Loading...</h2>
-    <p>Combined academic performance</p>
-</div>
-
-                    </div>
-
-                    <div id="gradeDetails" class="section-card hidden">
-
-                        <h2 id="gradeTitle">Grade Card</h2>
-
-                        <table>
-
-                            <thead>
-                                <tr>
-                                    <th>Subject</th>
-                                    <th>Credits</th>
-                                    <th>Grade</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="gradeTable"></tbody>
-
-                        </table>
-
-                        <button onclick="closeGrade()">Close</button>
-
-                    </div>
-
-                    <p class="disclaimer">
-                        Demo results only. Not an official academic record.
-                    </p>
-
-                </section>
+</section>
 
 
                 <!-- STUDENT PROFILE PAGE -->
