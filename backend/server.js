@@ -19,7 +19,7 @@ const Attendance = require("./models/Attendance");
 const Result = require("./models/Result");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 
 // ========================================
