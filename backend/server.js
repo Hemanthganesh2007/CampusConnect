@@ -1,3 +1,5 @@
+const cloudinary = require("cloudinary").v2;
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
@@ -8,7 +10,11 @@ const multer = require("multer");
 const path = require("path");
 
 require("dotenv").config();
-
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 const uploadDir = path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
@@ -37,30 +43,32 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-
 // ========================================
 // 2. PROFILE PHOTO UPLOAD CONFIGURATION
 // ========================================
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// CLOUDINARY STORAGE CONFIGURATION
 
-const storage = multer.diskStorage({
+const storage = new CloudinaryStorage({
 
-    destination: function(req, file, cb) {
-       cb(null, uploadDir);
-    },
+    cloudinary: cloudinary,
 
-    filename: function(req, file, cb) {
-
-        const uniqueName =
-            Date.now() + "-" + Math.round(Math.random() * 1000000) +
-            path.extname(file.originalname).toLowerCase();
-
-        cb(null, uniqueName);
-
+    params: {
+        folder: "campusconnect/profile-photos",
+        allowed_formats: ["jpg", "jpeg", "png", "webp"],
+        transformation: [
+            {
+                width: 500,
+                height: 500,
+                crop: "limit"
+            }
+        ]
     }
 
 });
+
+
+// MULTER CONFIGURATION
 
 const upload = multer({
 
@@ -89,7 +97,7 @@ const upload = multer({
 });
 
 
-// Handle upload errors
+// HANDLE UPLOAD ERRORS
 
 function handlePhotoUpload(req, res, next) {
 
@@ -109,8 +117,6 @@ function handlePhotoUpload(req, res, next) {
     });
 
 }
-
-
 // ========================================
 // 3. HOME API
 // ========================================
@@ -626,7 +632,7 @@ app.post(
 
             }
 
-            const photoPath = "/uploads/" + req.file.filename;
+            const photoPath = req.file.path;
 
             const student = await Student.findByIdAndUpdate(
 
