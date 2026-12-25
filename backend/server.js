@@ -12,7 +12,6 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
  uploadDir = path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
